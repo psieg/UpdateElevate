@@ -40,6 +40,21 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <UpdateElevatePathMapRoot Condition="'$(UpdateElevatePathMapRoot)' == ''">$(MSBuildProjectDirectory)</UpdateElevatePathMapRoot>
+    <UpdateElevateRcDefines></UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateProductName)' != ''">$(UpdateElevateRcDefines)UE_PRODUCTNAME_RAW=$(UpdateElevateProductName);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateProductVersion)' != ''">$(UpdateElevateRcDefines)UE_PRODUCTVERSION_RAW=$(UpdateElevateProductVersion);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateProductVersionMajor)' != ''">$(UpdateElevateRcDefines)UE_PRODUCTVERSION_MAJOR=$(UpdateElevateProductVersionMajor);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateProductVersionMinor)' != ''">$(UpdateElevateRcDefines)UE_PRODUCTVERSION_MINOR=$(UpdateElevateProductVersionMinor);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateProductVersionPatch)' != ''">$(UpdateElevateRcDefines)UE_PRODUCTVERSION_PATCH=$(UpdateElevateProductVersionPatch);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateProductVersionBuild)' != ''">$(UpdateElevateRcDefines)UE_PRODUCTVERSION_BUILD=$(UpdateElevateProductVersionBuild);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateFileVersion)' != ''">$(UpdateElevateRcDefines)UE_FILEVERSION_RAW=$(UpdateElevateFileVersion);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateFileVersionMajor)' != ''">$(UpdateElevateRcDefines)UE_FILEVERSION_MAJOR=$(UpdateElevateFileVersionMajor);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateFileVersionMinor)' != ''">$(UpdateElevateRcDefines)UE_FILEVERSION_MINOR=$(UpdateElevateFileVersionMinor);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateFileVersionPatch)' != ''">$(UpdateElevateRcDefines)UE_FILEVERSION_PATCH=$(UpdateElevateFileVersionPatch);</UpdateElevateRcDefines>
+    <UpdateElevateRcDefines Condition="'$(UpdateElevateFileVersionBuild)' != ''">$(UpdateElevateRcDefines)UE_FILEVERSION_BUILD=$(UpdateElevateFileVersionBuild);</UpdateElevateRcDefines>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
@@ -57,6 +72,9 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>$(UpdateElevateRcDefines)%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -76,7 +94,11 @@
       <ControlFlowGuard>Guard</ControlFlowGuard>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <AdditionalOptions>/experimental:deterministic "/pathmap:$(UpdateElevatePathMapRoot)=C:\src" %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>$(UpdateElevateRcDefines)%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -84,6 +106,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <CETCompat>true</CETCompat>
       <AdditionalDependencies>bcrypt.lib;crypt32.lib;taskschd.lib;comsupp.lib;advapi32.lib;shell32.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalOptions>/Brepro /PDBALTPATH:%_PDB% %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -95,6 +118,7 @@
     <ClInclude Include="common.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="taskScheduler.h" />
+    <ClInclude Include="version.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Resource.rc" />
