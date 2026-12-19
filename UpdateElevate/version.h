@@ -1,0 +1,36 @@
+#ifndef UPDATEELEVATE_VERSION_H
+#define UPDATEELEVATE_VERSION_H
+
+#ifndef UE_FILEVERSION
+#define UE_FILEVERSION 0,0,0,2
+#endif
+
+#ifndef UE_FILEVERSION_STR
+#define UE_FILEVERSION_STR "0.0.0.2"
+#endif
+
+#ifndef UE_PRODUCTVERSION
+#define UE_PRODUCTVERSION UE_FILEVERSION
+#endif
+
+#ifndef UE_PRODUCTVERSION_STR
+#define UE_PRODUCTVERSION_STR UE_FILEVERSION_STR
+#endif
+
+#ifndef UE_PRODUCTNAME_STR
+#define UE_PRODUCTNAME_STR "UpdateElevate"
+#endif
+
+#ifndef UE_COMPANYNAME_STR
+#define UE_COMPANYNAME_STR "Patrick Siegler"
+#endif
+
+#ifndef UE_FILEDESCRIPTION_STR
+#define UE_FILEDESCRIPTION_STR "Automatic Self-Update Helper"
+#endif
+
+#ifndef UE_ORIGINALFILENAME_STR
+#define UE_ORIGINALFILENAME_STR "UpdateElevate.exe"
+#endif
+
+#endif

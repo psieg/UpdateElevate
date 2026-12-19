@@ -1,5 +1,5 @@
 name: CI
-on: 
+on:
   push:
   pull_request:
   workflow_dispatch:
@@ -8,24 +8,73 @@ on:
 jobs:
   build-win:
     name: Windows Build
-    runs-on: windows-2019
+    runs-on: windows-2025
     steps:
-      - uses: actions/checkout@v4
-      - run: choco install --no-progress openssl
+      - uses: actions/checkout@v7
       - uses: ilammy/msvc-dev-cmd@v1
-      - name: Build
+      - name: Build Default Release|x64
         shell: cmd
-        run: MSBuild.exe UpdateElevate.sln /p:Configuration=Release
+        run: MSBuild.exe UpdateElevate.sln /p:Configuration=Release /p:Platform=x64
+      - name: Verify Default VersionInfo
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Resolve-Path 'x64\Release\UpdateElevate.exe'
+          $vi = (Get-Item $exe).VersionInfo
+          $vi | Format-List *
+          if ($vi.ProductName -cne 'UpdateElevate') { throw "Unexpected ProductName: '$($vi.ProductName)'" }
+          if ($vi.ProductVersion -cne '0.0.0.2') { throw "Unexpected ProductVersion: '$($vi.ProductVersion)'" }
+          if ($vi.FileVersion -cne '0.0.0.2') { throw "Unexpected FileVersion: '$($vi.FileVersion)'" }
+          if ($vi.ProductMajorPart -ne 0) { throw "Unexpected ProductMajorPart: $($vi.ProductMajorPart)" }
+          if ($vi.ProductMinorPart -ne 0) { throw "Unexpected ProductMinorPart: $($vi.ProductMinorPart)" }
+          if ($vi.ProductBuildPart -ne 0) { throw "Unexpected ProductBuildPart: $($vi.ProductBuildPart)" }
+          if ($vi.ProductPrivatePart -ne 2) { throw "Unexpected ProductPrivatePart: $($vi.ProductPrivatePart)" }
+      - name: Record Initial SHA-256
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $hash1 = (Get-FileHash -Path 'x64\Release\UpdateElevate.exe' -Algorithm SHA256).Hash
+          Write-Host "SHA256_BUILD1=$hash1"
+          "SHA256_BUILD1=$hash1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Deterministic Rebuild Release|x64
+        shell: cmd
+        run: MSBuild.exe UpdateElevate.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64
+      - name: Verify Deterministic SHA-256
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $hash1 = $env:SHA256_BUILD1
+          $hash2 = (Get-FileHash -Path 'x64\Release\UpdateElevate.exe' -Algorithm SHA256).Hash
+          Write-Host "SHA256_BUILD1=$hash1"
+          Write-Host "SHA256_BUILD2=$hash2"
+          if ($hash1 -ne $hash2) { throw "Deterministic build mismatch: $hash1 != $hash2" }
       - name: Check Package
         shell: bash
         run: |
           set -xe
           PKG_PATH=x64/Release/UpdateElevate.exe
           PKG_NAME=$(basename "$PKG_PATH")
-          echo "PKG_PATH=$PKG_PATH" >> $GITHUB_ENV
-          echo "PKG_NAME=$PKG_NAME" >> $GITHUB_ENV
+          echo "PKG_PATH=$PKG_PATH" >> "$GITHUB_ENV"
+          echo "PKG_NAME=$PKG_NAME" >> "$GITHUB_ENV"
       - name: Upload Package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.PKG_NAME }}
           path: ${{ env.PKG_PATH }}
+      - name: Rebuild With Metadata Overrides
+        shell: cmd
+        run: MSBuild.exe UpdateElevate.sln /t:Rebuild /p:Configuration=Release /p:Platform=x64 /p:UpdateElevateProductName=Prismatik /p:UpdateElevateProductVersion=5.11.2.33 /p:UpdateElevateProductVersionMajor=5 /p:UpdateElevateProductVersionMinor=11 /p:UpdateElevateProductVersionPatch=2 /p:UpdateElevateProductVersionBuild=33
+      - name: Verify Overridden VersionInfo
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Resolve-Path 'x64\Release\UpdateElevate.exe'
+          $vi = (Get-Item $exe).VersionInfo
+          $vi | Format-List *
+          if ($vi.ProductName -cne 'Prismatik') { throw "Unexpected ProductName: '$($vi.ProductName)'" }
+          if ($vi.ProductVersion -cne '5.11.2.33') { throw "Unexpected ProductVersion: '$($vi.ProductVersion)'" }
+          if ($vi.ProductMajorPart -ne 5) { throw "Unexpected ProductMajorPart: $($vi.ProductMajorPart)" }
+          if ($vi.ProductMinorPart -ne 11) { throw "Unexpected ProductMinorPart: $($vi.ProductMinorPart)" }
+          if ($vi.ProductBuildPart -ne 2) { throw "Unexpected ProductBuildPart: $($vi.ProductBuildPart)" }
+          if ($vi.ProductPrivatePart -ne 33) { throw "Unexpected ProductPrivatePart: $($vi.ProductPrivatePart)" }
+          if ($vi.FileVersion -cne '0.0.0.2') { throw "Unexpected FileVersion: '$($vi.FileVersion)'" }
