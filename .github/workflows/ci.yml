@@ -29,6 +29,14 @@ jobs:
           if ($vi.ProductMinorPart -ne 0) { throw "Unexpected ProductMinorPart: $($vi.ProductMinorPart)" }
           if ($vi.ProductBuildPart -ne 0) { throw "Unexpected ProductBuildPart: $($vi.ProductBuildPart)" }
           if ($vi.ProductPrivatePart -ne 2) { throw "Unexpected ProductPrivatePart: $($vi.ProductPrivatePart)" }
+          foreach ($artifact in @(
+            'x64\Release\UpdateElevate.iobj',
+            'x64\Release\UpdateElevate.ipdb',
+            'UpdateElevate\x64\Release\UpdateElevate.iobj',
+            'UpdateElevate\x64\Release\UpdateElevate.ipdb'
+          )) {
+            if (Test-Path -Path $artifact) { throw "Unexpected incremental LTCG artifact: '$artifact'" }
+          }
       - name: Record Initial SHA-256
         shell: pwsh
         run: |
